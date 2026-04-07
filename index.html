@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart City Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Feather icons for UI -->
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(-45deg, #fc466b, #3f5efb, #00e5ff, #7928ca);
+      --card-bg: rgba(255, 255, 255, 0.1);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text-main: #ffffff;
+      --text-muted: #a0aec0;
+      --accent: #00e5ff;
+      --glass-blur: blur(16px);
+      --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(11, 19, 43, 0.6);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--card-border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .grid-container {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 768px) {
+      .grid-container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease, background 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .card-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .refresh-btn {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+    .refresh-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(0, 229, 255, 0.1);
+    }
+    
+    /* Loading State */
+    .loading-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(11, 19, 43, 0.8);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .loading-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255,255,255,0.1);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    /* Card Contents */
+    .content-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    /* Weather */
+    .weather-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .temp {
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .weather-details p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin: 4px 0;
+    }
+
+    /* Currency */
+    .currency-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .currency-table th, .currency-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .currency-table th {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 14px;
+    }
+    .currency-table td {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    /* Citizen */
+    .citizen-profile {
+      text-align: center;
+    }
+    .citizen-profile img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin-bottom: 15px;
+      border: 3px solid var(--accent);
+      padding: 2px;
+    }
+    .citizen-profile h3 {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+    .citizen-profile p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    /* Fact */
+    .fact-text {
+      font-size: 18px;
+      font-style: italic;
+      line-height: 1.6;
+      color: #e2e8f0;
+      position: relative;
+    }
+    .fact-text::before {
+      content: '"';
+      font-size: 40px;
+      color: var(--accent);
+      opacity: 0.3;
+      position: absolute;
+      top: -15px;
+      left: -20px;
+    }
+
+    /* Chatbot Floating Button */
+    .chat-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      background: var(--accent);
+      color: #0b132b;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(0, 229, 255, 0.4);
+      cursor: pointer;
+      z-index: 1000;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .chat-btn:hover {
+      transform: scale(1.1);
+    }
+
+    /* Chat Window */
+    .chat-window {
+      position: fixed;
+      bottom: 100px;
+      right: 30px;
+      width: 350px;
+      height: 500px;
+      background: rgba(11, 19, 43, 0.85);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      transform: scale(0);
+      transform-origin: bottom right;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+      opacity: 0;
+      z-index: 999;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .chat-window.open {
+      transform: scale(1);
+      opacity: 1;
+    }
+    
+    .chat-header {
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-header h3 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .close-chat {
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .close-chat:hover { color: white; }
+
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .message {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.4;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .msg-user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #0b132b;
+      border-bottom-right-radius: 4px;
+      font-weight: 600;
+    }
+    .msg-bot {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border-bottom-left-radius: 4px;
+    }
+    .msg-loading {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      padding: 5px;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulse { 0%, 100% { opacity: 0.4; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+
+    .chat-input-area {
+      padding: 15px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      gap: 10px;
+      background: rgba(0,0,0,0.2);
+    }
+    .chat-input-area input {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 12px 16px;
+      color: white;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .chat-input-area input:focus {
+      border-color: var(--accent);
+    }
+    .chat-input-area button {
+      background: var(--accent);
+      color: #0b132b;
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .chat-input-area button:hover {
+      transform: scale(1.05);
+    }
+
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <i data-feather="cpu" color="#00e5ff"></i>
+    <h1>Smart City Dashboard</h1>
+  </nav>
+
+  <div class="container">
+    <div class="grid-container">
+      
+      <!-- Weather Card -->
+      <div class="card weather-card" id="weather-card">
+        <div class="loading-overlay" id="load-weather"><div class="spinner"></div></div>
+        <div class="card-header">
+          <h2><i data-feather="cloud-rain"></i> Weather</h2>
+          <button class="refresh-btn" onclick="loadWeather()">
+            <i data-feather="refresh-cw" width="14"></i> Refresh
+          </button>
+        </div>
+        <div class="content-block weather-info">
+          <div class="temp" id="weather-temp">--°C</div>
+          <div class="weather-details">
+            <p><i data-feather="wind" width="14"></i> <span id="weather-wind">--</span> km/h</p>
+            <p><i data-feather="info" width="14"></i> Code: <span id="weather-code">--</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Currency Card -->
+      <div class="card currency-card" id="currency-card">
+        <div class="loading-overlay" id="load-currency"><div class="spinner"></div></div>
+        <div class="card-header">
+          <h2><i data-feather="dollar-sign"></i> Currency (INR Base)</h2>
+          <button class="refresh-btn" onclick="loadCurrency()">
+            <i data-feather="refresh-cw" width="14"></i> Refresh
+          </button>
+        </div>
+        <div class="content-block">
+          <table class="currency-table">
+            <thead>
+              <tr><th>Currency</th><th>Rate</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>🇺🇸 USD</td><td id="cur-usd">...</td></tr>
+              <tr><td>🇪🇺 EUR</td><td id="cur-eur">...</td></tr>
+              <tr><td>🇬🇧 GBP</td><td id="cur-gbp">...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Citizen Card -->
+      <div class="card citizen-card" id="citizen-card">
+        <div class="loading-overlay" id="load-citizen"><div class="spinner"></div></div>
+        <div class="card-header">
+          <h2><i data-feather="user"></i> Citizen Profile</h2>
+          <button class="refresh-btn" onclick="loadCitizen()">
+            <i data-feather="refresh-cw" width="14"></i> Refresh
+          </button>
+        </div>
+        <div class="content-block citizen-profile">
+          <img id="cit-img" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Profile">
+          <h3 id="cit-name">Loading...</h3>
+          <p><i data-feather="mail" width="12"></i> <span id="cit-email">--</span></p>
+          <p><i data-feather="map-pin" width="12"></i> <span id="cit-city">--</span></p>
+        </div>
+      </div>
+
+      <!-- Fact Card -->
+      <div class="card fact-card" id="fact-card">
+        <div class="loading-overlay" id="load-fact"><div class="spinner"></div></div>
+        <div class="card-header">
+          <h2><i data-feather="book-open"></i> City Fact of the Day</h2>
+          <button class="refresh-btn" onclick="loadFact()">
+            <i data-feather="refresh-cw" width="14"></i> Refresh
+          </button>
+        </div>
+        <div class="content-block">
+          <p class="fact-text" id="fact-text">Fetching interesting fact...</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Chatbot Elements -->
+  <div class="chat-btn" onclick="toggleChat()">
+    <i data-feather="message-square" width="28" height="28"></i>
+  </div>
+
+  <div class="chat-window" id="chat-window">
+    <div class="chat-header">
+      <h3><i data-feather="cpu" width="18"></i> CityAI Assistant</h3>
+      <i data-feather="x" class="close-chat" onclick="toggleChat()"></i>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="message msg-bot">Hello! I am your Smart City AI. Ask me anything about the current dashboard data!</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Ask about weather, currency..." onkeypress="handleEnter(event)">
+      <button onclick="sendMessage()"><i data-feather="send" width="18"></i></button>
+    </div>
+  </div>
+
+  <script>
+    // Initialize icons
+    feather.replace();
+
+    // Global variables as requested
+    let weatherData = {};
+    let currencyData = {};
+    let citizenData = {};
+    let factData = {};
+
+    // Helper for loading states
+    function toggleLoader(id, show) {
+      const loader = document.getElementById(id);
+      if(show) loader.classList.add('active');
+      else loader.classList.remove('active');
+    }
+
+    // 1. Load Weather
+    async function loadWeather() {
+      toggleLoader('load-weather', true);
+      try {
+        const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=18.52&longitude=73.86&current_weather=true");
+        const data = await res.json();
+        weatherData = data.current_weather;
+        
+        document.getElementById('weather-temp').innerText = `${weatherData.temperature}°C`;
+        document.getElementById('weather-wind').innerText = `${weatherData.windspeed}`;
+        document.getElementById('weather-code').innerText = `${weatherData.weathercode}`;
+      } catch (err) {
+        console.error("Failed to load weather", err);
+      }
+      setTimeout(() => toggleLoader('load-weather', false), 500); // Simulate soft delay
+    }
+
+    // 2. Load Currency
+    async function loadCurrency() {
+      toggleLoader('load-currency', true);
+      try {
+        const res = await fetch("https://api.exchangerate-api.com/v4/latest/INR");
+        const data = await res.json();
+        currencyData = {
+          USD: data.rates.USD,
+          EUR: data.rates.EUR,
+          GBP: data.rates.GBP
+        };
+        
+        document.getElementById('cur-usd').innerText = currencyData.USD.toFixed(4);
+        document.getElementById('cur-eur').innerText = currencyData.EUR.toFixed(4);
+        document.getElementById('cur-gbp').innerText = currencyData.GBP.toFixed(4);
+      } catch (err) {
+        console.error("Failed to load currency", err);
+      }
+      setTimeout(() => toggleLoader('load-currency', false), 500);
+    }
+
+    // 3. Load Citizen
+    async function loadCitizen() {
+      toggleLoader('load-citizen', true);
+      try {
+        const res = await fetch("https://randomuser.me/api/");
+        const data = await res.json();
+        const user = data.results[0];
+        citizenData = {
+          name: `${user.name.first} ${user.name.last}`,
+          email: user.email,
+          city: user.location.city,
+          picture: user.picture.large
+        };
+        
+        document.getElementById('cit-img').src = citizenData.picture;
+        document.getElementById('cit-name').innerText = citizenData.name;
+        document.getElementById('cit-email').innerText = citizenData.email;
+        document.getElementById('cit-city').innerText = citizenData.city;
+      } catch (err) {
+        console.error("Failed to load citizen", err);
+      }
+      setTimeout(() => toggleLoader('load-citizen', false), 500);
+    }
+
+    // 4. Load Fact
+    async function loadFact() {
+      toggleLoader('load-fact', true);
+      try {
+        const res = await fetch("https://uselessfacts.jsph.pl/api/v2/facts/random?language=en");
+        const data = await res.json();
+        factData = { fact: data.text };
+        
+        document.getElementById('fact-text').innerText = factData.fact;
+      } catch (err) {
+        console.error("Failed to load fact", err);
+      }
+      setTimeout(() => toggleLoader('load-fact', false), 500);
+    }
+
+    // Initialize all data
+    window.onload = () => {
+      loadWeather();
+      loadCurrency();
+      loadCitizen();
+      loadFact();
+    };
+
+    // Chatbot Logic
+    const chatWindow = document.getElementById('chat-window');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    let isChatOpen = false;
+
+    function toggleChat() {
+      isChatOpen = !isChatOpen;
+      if(isChatOpen) {
+        chatWindow.classList.add('open');
+        chatInput.focus();
+      } else {
+        chatWindow.classList.remove('open');
+      }
+    }
+
+    function appendMessage(text, type) {
+      const div = document.createElement('div');
+      div.className = `message ${type}`;
+      div.innerText = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeLoadingBubble() {
+      const loaders = document.querySelectorAll('.msg-loading');
+      loaders.forEach(l => l.remove());
+    }
+
+    function addLoadingBubble() {
+      const div = document.createElement('div');
+      div.className = 'message msg-loading';
+      div.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function handleEnter(e) {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    }
+
+    async function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      // 1. Display User Message
+      appendMessage(text, 'msg-user');
+      chatInput.value = '';
+      addLoadingBubble();
+
+      // 2. Read context and format
+      const contextStr = `Here is the current dashboard contextual data:
+Weather: Temp ${weatherData.temperature}°C, Wind ${weatherData.windspeed} km/h
+Currency (1 INR equals): USD ${currencyData.USD}, EUR ${currencyData.EUR}, GBP ${currencyData.GBP}
+Citizen Profile: Name "${citizenData.name}", City "${citizenData.city}"
+Random Fact: "${factData.fact}"
+
+User Question: ${text}
+
+Answer the user concisely and conversationally based on the context provided above.`;
+
+      const HF_TOKEN = "YOUR_HUGGINGFACE_TOKEN_HERE";
+      const MODEL_URL = "https://router.huggingface.co/v1/chat/completions";
+
+      // 3. Send Context + Question to LLM API
+      try {
+        const response = await fetch(MODEL_URL, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${HF_TOKEN}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "Qwen/Qwen2.5-72B-Instruct",
+            messages: [
+              { role: "system", content: "You are the Smart City Dashboard AI. The user will provide real-time dashboard data in their prompt. You MUST use this data to answer their questions accurately. Do not say you lack access to real-time data." },
+              { role: "user", content: contextStr }
+            ],
+            max_tokens: 150,
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error('API returned ' + response.status);
+        }
+
+        const resData = await response.json();
+        const botReply = resData.choices[0].message.content;
+
+        removeLoadingBubble();
+        appendMessage(botReply, 'msg-bot');
+
+      } catch (err) {
+        console.error("Chat API error:", err);
+        removeLoadingBubble();
+        
+        // Fallback or error message
+        appendMessage("Sorry, I'm having trouble connecting right now. Please try again later.", 'msg-bot');
+      }
+    }
+  </script>
+</body>
+</html>
